@@ -1,0 +1,40 @@
+# SmartPanel
+
+A fast, light control panel for your websites. It works on a Windows PC (inside WSL) and on a real Linux server, and recognises by itself where it runs.
+
+## Install
+
+One command, on Ubuntu or Debian (dnf systems are supported but less tested):
+
+```bash
+git clone https://github.com/smartupworldwebsolutions/smartpanel.git && bash smartpanel/install.sh
+```
+
+Run the same command again at any time to update or repair. It never overwrites your websites or databases.
+
+**On a Windows PC:** run it in the Ubuntu (WSL) window, then open <http://127.0.0.1:8090/>. Websites live in `/mnt/wsl-sites` and open as `http://name.localhost`.
+
+**On a server:** point a (sub)domain to the server and give it to the installer. HTTPS is automatic. Websites live in `/var/www`.
+
+```bash
+git clone https://github.com/smartupworldwebsolutions/smartpanel.git && bash smartpanel/install.sh --domain=panel.example.com
+```
+
+The first visit asks for a setup code; the installer shows where to find it.
+
+## What it does
+
+- **Websites:** add a blank site, WordPress, a Git project, a ZIP, an existing folder or a running app; HTTPS on a server
+- **PHP per website:** its own version and limits; a version that breaks the site is switched back automatically
+- **Files:** file manager with editor, upload, archive and drag and drop
+- **Databases:** create, phpMyAdmin and Adminer
+- **Backups:** back up and restore a whole website with its database
+- **Server:** services, logs, firewall, live memory and disk use
+
+## Good to know
+
+- The panel manages services and websites, so it needs `sudo` without a password. The installer asks first and writes `/etc/sudoers.d/smartpanel`; delete that file to take the rights back.
+- On a PC there is no login: the panel answers only on `127.0.0.1` and refuses requests from other websites. On a server a login is required.
+- Built with PHP, Python and plain JavaScript, served by Caddy. No framework, no build step.
+
+For developers: [BLUEPRINT.md](BLUEPRINT.md) and [AI_GUIDE.md](AI_GUIDE.md). Adminer is included under its own licence (Apache 2.0 or GPL 2).

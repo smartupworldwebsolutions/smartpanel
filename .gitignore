@@ -1,0 +1,6 @@
+*.bak
+config.local.json
+*.pid
+*.log
+config/
+__pycache__/

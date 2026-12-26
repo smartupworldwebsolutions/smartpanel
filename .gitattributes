@@ -1,0 +1,4 @@
+# Keep Linux files in LF so they run inside WSL / servers (CRLF + BOM broke modules before)
+* text=auto eol=lf
+*.ps1 text eol=crlf
+adminer.php -text
