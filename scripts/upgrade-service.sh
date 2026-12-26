@@ -15,8 +15,41 @@ else
   sudo sed -i -e '/^Environment=PHP_CLI_SERVER_WORKERS=/d' -e "s#^ExecStart=.*#$WORK\n$EXEC#" "$UNIT"
   echo "Panel service updated (backup saved next to it)."
 fi
+# Automatic updates: hourly check, switched on or off on the Settings page (config/auto-update-off)
+OWNER="$(sed -n 's/^User=//p' "$UNIT")"
+VARS="$(grep -E '^Environment=PANEL_(MODE|BASE_DIR)=' "$UNIT" || true)"
+sudo tee /etc/systemd/system/smartpanel-update.service >/dev/null <<UNITFILE
+[Unit]
+Description=SmartPanel update
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=$OWNER
+$VARS
+ExecStart=/bin/bash $DIR/scripts/update.sh
+UNITFILE
+sudo tee /etc/systemd/system/smartpanel-update.timer >/dev/null <<'UNITFILE'
+[Unit]
+Description=SmartPanel update check, every hour
+
+[Timer]
+OnBootSec=5min
+OnCalendar=hourly
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNITFILE
 mkdir -p "$DIR/config" && chmod 700 "$DIR/config"
 sudo systemctl daemon-reload
+if [ -f "$DIR/config/auto-update-off" ]; then
+  sudo systemctl disable --now smartpanel-update.timer >/dev/null 2>&1 || true; echo "Automatic updates: off"
+else
+  sudo systemctl enable --now smartpanel-update.timer >/dev/null 2>&1; echo "Automatic updates: on"
+fi
 sudo systemctl restart smartpanel.service
 sleep 1
 curl -s -o /dev/null -w 'panel page      HTTP %{http_code} (want 200, or 401 on a real server)\n' http://127.0.0.1:8090/

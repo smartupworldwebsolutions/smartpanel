@@ -22,6 +22,10 @@ git clone https://github.com/smartupworldwebsolutions/smartpanel.git && bash sma
 
 The first visit asks for a setup code; the installer shows where to find it.
 
+## Updates
+
+Every installed panel checks this repository once an hour and updates itself. A new version is tested on the machine first, and the old version comes back by itself if the panel does not answer. Switch it off on the Settings page or install with `--no-auto-update`; the **Update Panel** button always works.
+
 ## What it does
 
 - **Websites:** add a blank site, WordPress, a Git project, a ZIP, an existing folder or a running app; HTTPS on a server

@@ -21,7 +21,7 @@
 | `modules/20-services.php` | `services` | (default) | - | `on_get, render` |
 | `modules/30-sites.php` | `sites` | websites | 20 | `render, site_git_pull, site_php, site_wp_toggle` |
 | `modules/40-wslconfig.php` | `wslconfig` | (default) | - | `render, save_wslconfig` |
-| `modules/50-tools.php` | `tools` | (default) | - | `drop_cache, git_pull, on_get, render` |
+| `modules/50-tools.php` | `tools` | (default) | - | `auto_update, drop_cache, git_pull, on_get, render` |
 | `modules/60-smartbot-ai.php` | `smartbot_ai` | (default) | - | `ai_analyze_log, ai_scan_anomalies, render` |
 | `modules/80-db-admin.php` | `db-admin` | (default) | - | `change_pma_pw, create_db, render, update_wp_url` |
 | `modules/85-security.php` | `security` | security | 10 | `render, sec_f2b_unban, sec_ufw_allow` |

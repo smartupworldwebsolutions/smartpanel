@@ -10,6 +10,7 @@ set -uo pipefail
 BASE="${1:-${PANEL_BASE_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}}"
 MODE="${2:-${PANEL_MODE:-$(cd "$(dirname "$0")" && python3 -B -c "import panel_env; print(panel_env.mode())")}}"
 SITES="$BASE/Caddyfile"
+RESTART=0     # a running Caddy is only reloaded: a restart takes every website offline for a moment
 STAMP="$(date +%Y%m%d-%H%M%S)"
 fail() { echo "ERROR: $*" >&2; exit 1; }
 
@@ -95,7 +96,7 @@ fi
 if [ "$MODE" = "server" ]; then
   SOCK="$(ls /run/php/php*-fpm.sock /run/php-fpm/www.sock 2>/dev/null | grep -v '/php-fpm.sock$' | tail -1)"
   GRP="$(stat -c %G "$SOCK" 2>/dev/null || true)"
-  if [ -n "$GRP" ] && [ "$GRP" != "root" ]; then sudo usermod -aG "$GRP" caddy; fi
+  if [ -n "$GRP" ] && [ "$GRP" != "root" ] && ! id -nG caddy 2>/dev/null | tr " " "\n" | grep -qx "$GRP"; then sudo usermod -aG "$GRP" caddy; RESTART=1; fi
 fi
 
 # 4. Start at boot; keep retrying when the sites disk is mounted later than Caddy starts
@@ -112,7 +113,8 @@ RestartSec=5
 UNIT
 sudo systemctl daemon-reload
 sudo systemctl enable caddy.service >/dev/null 2>&1 || true
-sudo systemctl restart caddy.service || { journalctl -u caddy -n 8 --no-pager 2>/dev/null; fail "Caddy did not start (log above)."; }
+if [ "$RESTART" = 0 ] && [ "$(systemctl is-active caddy.service 2>/dev/null)" = "active" ]; then ACT=reload; else ACT=restart; fi
+sudo systemctl "$ACT" caddy.service || { journalctl -u caddy -n 8 --no-pager 2>/dev/null; fail "Caddy did not start (log above)."; }
 sleep 2
 
 # 5. Results

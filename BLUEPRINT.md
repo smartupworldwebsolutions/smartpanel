@@ -62,7 +62,7 @@ Last checked against the code: 2026-12-27, sections 1, 4d and 6; the others 2026
 | 20-services | services | home, server | Auto-lists `/etc/systemd/system/*.service` + mariadb; start/stop/restart/boot; journal logs (`/?log=unit`) | Only listed units can be controlled. BOM removed 2026-12-25. |
 | 30-sites | sites | websites | Accordion list of site folders, WP version/debug/cron/maintenance toggles, git pull (ff-only), WP plugins/themes drawer via `?sd_ajax=` (wp-cli) | `sd_ajax` runs during module load (after the guard). JS quoting bug fixed 2026-12-25. |
 | 40-wslconfig | wslconfig | settings | Edits `/mnt/c/Users/*/.wslconfig` memory/swap/processors | Needs `wsl --shutdown` to apply. |
-| 50-tools | tools | settings + header buttons | Drop page cache; "Update Panel" = `git pull --ff-only origin main` (refuses if folder has edits, shows old->new commit, lints all PHP after); `/?view=procs` | |
+| 50-tools | tools | settings + header buttons | Drop page cache; "Update Panel" and automatic updates on/off (section 7); `/?view=procs` | |
 | 60-smartbot-ai | smartbot_ai | home | Anomaly scan (api.py anomalies) + optional AI triage; analyze a unit's last 40 log lines via SmartBot `http://127.0.0.1:8080/v1/chat/completions` | |
 | 80-db-admin | db-admin | websites (WP URL switcher), databases, backups, logs | Change pma password, create DB+user, DB backup `.sql.gz` (pipefail + "Dump completed" check + sha256), list backups, logs | Uses `sudo -n mariadb`. Its `server` block is dead code (tab not mapped). |
 | 85-security | security | security | UFW/firewalld status + allow port, Fail2Ban status + unban | Write actions only in server mode. Signature bug fixed 2026-12-25. |
@@ -123,7 +123,12 @@ Last checked against the code: 2026-12-27, sections 1, 4d and 6; the others 2026
 - `scripts/gen_ai_guide.py` regenerates `AI_GUIDE.md` (module table, api modes). Run it after changing a module.
 
 ## 7. Updates
-- Button "Update Panel" (git pull --ff-only, lint, then scripts/apply.sh), or run the install command again. Both refuse to overwrite local edits.
+- **Pushing to `main` = release: every installed panel takes it within about 80 minutes.** Work on a branch, merge only what was tested.
+- `scripts/update.sh`, started by `smartpanel-update.timer` (hourly) and by the "Update Panel" / "Check now" buttons (they start `smartpanel-update.service`). Units are written by upgrade-service.sh, so apply.sh repairs them.
+- Order: only on branch main -> no local edits -> fetch -> no running job (backup, new site) -> lint and start the new version on a spare port -> ff-only merge -> apply.sh -> panel answers? If not: back to the old commit, and this version is skipped (`config/update-skip`) until a newer one comes or somebody presses the button.
+- State: `config/update.json`, shown on Settings. Off switch: `config/auto-update-off`.
+- `main` may never be rewritten (force push): installed panels refuse a different history.
+- setup-caddy.sh only reloads a running Caddy, so an update does not take websites offline.
 
 ## 8. Working on the code
 - Branch, lint (`php -l`, `bash -n`, `py_compile`), test in a real browser in both modes, then merge to main (ff-only).

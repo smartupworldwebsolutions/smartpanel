@@ -6,16 +6,18 @@
 # Options:
 #   --mode=local | --mode=server     normally recognised by itself (WSL = local, other Linux = server)
 #   --domain=panel.example.com       real server: address of the panel, with automatic HTTPS
+#   --no-auto-update                 do not check for new versions every hour
 #   --allow-admin                    do not ask, allow the panel to use sudo without a password
 set -euo pipefail
 
 REPO_URL="${SMARTPANEL_REPO:-https://github.com/smartupworldwebsolutions/smartpanel.git}"
-PANEL_MODE="auto"; DOMAIN=""; ALLOW_ADMIN=0
+PANEL_MODE="auto"; DOMAIN=""; ALLOW_ADMIN=0; AUTO_OFF=0
 for arg in "$@"; do
   case "$arg" in
     --mode=local|--mode=server) PANEL_MODE="${arg#--mode=}" ;;
     --domain=*) DOMAIN="$(printf '%s' "${arg#--domain=}" | tr 'A-Z' 'a-z')" ;;
     --allow-admin) ALLOW_ADMIN=1 ;;
+    --no-auto-update) AUTO_OFF=1 ;;
     *) echo "Unknown option: $arg"; exit 1 ;;
   esac
 done
@@ -138,6 +140,7 @@ fi
 sudo mkdir -p "$DASH_DIR/config" "$PMA_DIR"
 sudo chown -R "$USER_NAME:" "$DASH_DIR" "$PMA_DIR"
 chmod 700 "$DASH_DIR/config"
+if [ "$AUTO_OFF" = 1 ]; then echo 1 > "$DASH_DIR/config/auto-update-off"; fi
 if [ -n "$DOMAIN" ]; then echo "$DOMAIN" > "$DASH_DIR/config/panel-domain.txt"; fi
 
 # 4. The buttons need admin rights (services, Caddy, databases, PHP versions)
