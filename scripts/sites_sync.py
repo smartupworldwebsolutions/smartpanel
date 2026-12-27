@@ -264,6 +264,13 @@ def server_block(s, hosts):
            "        X-Frame-Options SAMEORIGIN", "        Referrer-Policy strict-origin-when-cross-origin", "        -Server", "    }"]
     if s.get("autostart") is False:
         out.append('    respond "This website is switched off." 503')
+    elif s.get("type") == "proxy" and re.fullmatch(r"[a-f0-9]{40}", str(s.get("lock") or "")):
+        # new app: only the Open button of the panel gets in (it brings the key, which becomes a cookie)
+        out += ["    @key {", "        path /_smartpanel", f"        query key={s['lock']}", "    }",
+                "    handle @key {", f'        header Set-Cookie "sp_lock={s["lock"]}; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax"', "        redir * / 302", "    }",
+                f"    @out not header_regexp Cookie (^|;\\s*)sp_lock={s['lock']}(;|$)",
+                "    handle @out {", '        respond "This app is locked. Open it with the button in SmartPanel." 403', "    }",
+                "    handle {", f"        reverse_proxy 127.0.0.1:{port}", "    }"]
     elif s.get("type") == "proxy":
         out.append(f"    reverse_proxy 127.0.0.1:{port}")
     else:
@@ -336,7 +343,7 @@ def sync_files():
             # "domain" can be the LIVE name (shop.com): only serve it here if it was mapped on purpose
             if dom and (dom.endswith(".localhost") or s.get("mapped") or dom in by_port.get(port, [])):
                 hosts.append(dom)
-            hosts += by_port.get(port, []) + [f"{folder.lower()}.localhost"]
+            hosts += by_port.get(port, []) + ([] if s.get("app") else [f"{folder.lower()}.localhost"])
         elif dom:
             hosts.append(dom)
             if s.get("www"):

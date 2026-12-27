@@ -43,8 +43,34 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 UNITFILE
+# Autopilot: looks every 5 minutes if a task is due. KillMode=process: a long backup may outlive this check
+sudo tee /etc/systemd/system/smartpanel-tasks.service >/dev/null <<UNITFILE
+[Unit]
+Description=SmartPanel autopilot
+
+[Service]
+Type=oneshot
+KillMode=process
+User=$OWNER
+$VARS
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 $DIR/scripts/automation.py tick
+UNITFILE
+sudo tee /etc/systemd/system/smartpanel-tasks.timer >/dev/null <<'UNITFILE'
+[Unit]
+Description=SmartPanel autopilot, every 5 minutes
+
+[Timer]
+OnBootSec=3min
+OnCalendar=*:0/5
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
+UNITFILE
 mkdir -p "$DIR/config" && chmod 700 "$DIR/config"
 sudo systemctl daemon-reload
+sudo systemctl enable --now smartpanel-tasks.timer >/dev/null 2>&1 || true
 if [ -f "$DIR/config/auto-update-off" ]; then
   sudo systemctl disable --now smartpanel-update.timer >/dev/null 2>&1 || true; echo "Automatic updates: off"
 else

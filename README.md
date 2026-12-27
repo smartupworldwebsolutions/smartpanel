@@ -30,6 +30,9 @@ Every installed panel checks this repository once an hour and updates itself. A 
 
 - **Websites:** add a blank site, WordPress, a Git project, a ZIP, an existing folder or a running app; HTTPS on a server
 - **PHP per website:** its own version and limits; a version that breaks the site is switched back automatically
+- **Apps:** about 60 free and paid apps with one click (n8n, Nextcloud, Uptime Kuma, Matomo, Odoo, Gitea, Ollama, Redis...), each with its own address, updates that go back if they fail, and backups
+- **Autopilot:** scheduled backups, WordPress updates that are undone if they break the website, self-repair, and a message to your phone when something is wrong
+- **Your style:** name, colours, dark, black or light theme, menu; Ctrl+K finds everything
 - **Files:** file manager with editor, upload, archive and drag and drop
 - **Databases:** create, phpMyAdmin and Adminer
 - **Backups:** back up and restore a whole website with its database
@@ -42,3 +45,7 @@ Every installed panel checks this repository once an hour and updates itself. A 
 - Built with PHP, Python and plain JavaScript, served by Caddy. No framework, no build step.
 
 For developers: [BLUEPRINT.md](BLUEPRINT.md) and [AI_GUIDE.md](AI_GUIDE.md). Adminer is included under its own licence (Apache 2.0 or GPL 2).
+
+---
+
+Developed by [SmartUp World](https://smartupworld.com/), a web development and SEO company from Dhaka, Bangladesh. Built with the help of [Claude](https://claude.com/product/overview) by [Anthropic](https://www.anthropic.com/). SmartPanel is an independent project; Anthropic does not run or support it.

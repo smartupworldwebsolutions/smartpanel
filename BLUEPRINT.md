@@ -64,12 +64,15 @@ Last checked against the code: 2026-12-27, sections 1, 4d and 6; the others 2026
 | 40-wslconfig | wslconfig | settings | Edits `/mnt/c/Users/*/.wslconfig` memory/swap/processors | Needs `wsl --shutdown` to apply. |
 | 50-tools | tools | settings + header buttons | Drop page cache; "Update Panel" and automatic updates on/off (section 7); `/?view=procs` | |
 | 60-smartbot-ai | smartbot_ai | home | Anomaly scan (api.py anomalies) + optional AI triage; analyze a unit's last 40 log lines via SmartBot `http://127.0.0.1:8080/v1/chat/completions` | |
+| 70-apps | apps | apps | App store: install, open, update, back up, restore, lock, remove | 4e, catalogue `apps/catalog.json`, work `scripts/apps.py` |
+| 75-automation | automation | autopilot | Scheduled tasks, self-repair, messages (Telegram, webhook, ntfy) | 4f, work `scripts/automation.py` |
 | 80-db-admin | db-admin | websites (WP URL switcher), databases, backups, logs | Change pma password, create DB+user, DB backup `.sql.gz` (pipefail + "Dump completed" check + sha256), list backups, logs | Uses `sudo -n mariadb`. Its `server` block is dead code (tab not mapped). |
 | 85-security | security | security | UFW/firewalld status + allow port, Fail2Ban status + unban | Write actions only in server mode. Signature bug fixed 2026-12-25. |
 | 88-backups | backups | backups | Site backup (files + database), database backup, download, restore, delete | Work is done by scripts/backup.py, see 4c. |
 | 90-server | server-tools | server | OS info, quick actions (reload Caddy, restart pma.service, apt clean, drop cache), kill PID, ports, apt upgradable, PHP info | |
 | 92-php-settings | php-settings | php | Version table with Install (4d); PHP versions, FPM on/off, edit common php.ini keys (validated) or raw php.ini | Raw save is now syntax-checked first and keeps the FIRST backup of the day (`php.ini.bak-YYYYMMDD`). |
 | 95-add-site | add-site | websites | The "+ Add Website" window: blank, WordPress, Git, ZIP, existing folder, running app | Starts scripts/add_site.py in the background; see 4a. |
+| 98-about | about | about, settings | About page and the Look card | 4g |
 | 97-files | files | files | Two-pane file manager inside base dir: browse, edit (CodeMirror), upload (50 MB/file), mkdir, rename, move, copy, chmod, delete, tar/zip, extract, download  Sidebar (2026-12-27): arrow opens/closes, name enters; subfolders load on demand (`?fm_tree=`); drag items onto any sidebar folder, holding over a closed one opens it. | All paths through `fm_safe_path()` (realpath must stay inside base dir). |
 
 ## 4a. Adding a website (2026-12-25)
@@ -99,6 +102,25 @@ Last checked against the code: 2026-12-27, sections 1, 4d and 6; the others 2026
 - Local: `sites_sync.py serve` runs `/usr/bin/php<version> -d key=value -S ...`. Server: own PHP-FPM pool `/etc/php/<version>/fpm/pool.d/wsl-<folder>.conf` (user from www.conf, `ondemand`), only for sites with their own version or settings; all others share the default pool. Files are tested with `php-fpm -t` and undone on failure; unused pools are removed after Caddy is reloaded.
 - TRAP: installing a newer PHP package moves `/usr/bin/php` to it, which would switch the panel and every default site. `php_versions.py` puts the default back in `finally`, and `panel_env.fpm_socket()` prefers the default version. Never "apt install phpX" by hand without `update-alternatives --set php`.
 - wp-cli calls of a site run under the PHP version of that site.
+
+## 4e. App store (2026-12-27)
+- `apps/catalog.json`: one entry per app. `kind: docker` (image, port, vol, env, extra = helper containers such as a database, ask = keys the user must give, mount, own, user, cmd, path, login, note, open = has no login of its own, links = shares a network with another app, fixed = always this port) or `kind: linux` (pkg, php = PHP extension, service, check).
+- Placeholders in env: `{url} {host} {scheme} {https} {tz} {base} {uid} {gid}` and made-up secrets `{password} {dbpass} {secret} {secret2} {key32}`. Secrets are kept in `config/apps.json` (0600) and reach Docker through a private env file, never through the process list.
+- Containers `sp-ID`, helpers `sp-ID-NAME`, network `sp-ID`, volumes `sp-ID-0`... Ports are open on 127.0.0.1 only (Docker would go around ufw otherwise). The address is a `proxy` entry `app-ID` in sites.json with `app: ID`, so Caddy and HTTPS work like for a website.
+- **Lock (real server):** a new app shows its first-run page to whoever comes first. So it starts locked: Caddy lets only a cookie in, which the Open button sets with a key (`/_smartpanel?key=`). No basic auth, because many apps use the Authorization header themselves.
+- Update: pull -> backup of the volumes (app stopped) -> new containers -> answers? If not: volumes and old image come back. Failed install: everything it made is removed.
+- "Remove, keep data" keeps the volumes and their passwords (`config/app-kept-ID.json`), a new install finds them again.
+- New app in the catalogue: install it for real (`scripts/apps.py`), open the page, remove it. Never add an untested one without saying so.
+
+## 4f. Autopilot (2026-12-27)
+- `smartpanel-tasks.timer` runs `automation.py tick` every 5 minutes; each due task is its own process (`KillMode=process`). A missed time (PC was off) is caught up at the next tick. Units come from upgrade-service.sh.
+- `config/automation.json` = wishes (written by the panel), `config/automation-state.json` = results (written by the engine). Two files on purpose, so they never overwrite each other.
+- Tasks: backup (keeps the newest N of its OWN backups, never deletes one made by hand; optional rclone copy), wordpress (backup, update, open the site, put the backup back if it broke), health (repairs once, reports only changes), clean, apps, command.
+- The ready-made set has no WordPress updates on a PC: a local copy should stay equal to the live website.
+
+## 4g. Look (2026-12-27)
+- `config/look.json`, `panel_look()` and `panel_look_css()` in auth.php. Light theme = one CSS filter over the dark page, so every module works in it; logos and pictures are turned back. Use the CSS variables (`--card`, `--accent`...) in new code.
+- Ctrl+K (`panelFind()` in index.php): pages, websites, apps, frequent tasks. New tabs appear by themselves.
 
 ## 5. Telemetry API
 - `GET /api.php?mode=stats|sysinfo|ports|procs|anomalies` -> runs `python3 api.py <mode>` -> JSON.

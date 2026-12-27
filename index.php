@@ -91,7 +91,9 @@ $noticeType = 'ok';
 $panelTitle = '';
 $panelContent = '';
 
-$tab = (string)($_GET['tab'] ?? ($_POST['tab'] ?? 'home'));
+$look = panel_look();
+$ctx['tabs'] = array_map(fn($t) => $t['label'], $tabs);
+$tab = (string)($_GET['tab'] ?? ($_POST['tab'] ?? $look['start']));
 if (!isset($tabs[$tab])) {
     $tab = 'home';
 }
@@ -173,7 +175,7 @@ usort($activeMods, function ($a, $b) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= htmlspecialchars($tabs[$tab]['label']) ?> · SmartPanel</title>
+<title><?= htmlspecialchars($tabs[$tab]['label']) ?> · <?= htmlspecialchars($look['name'] ?: 'SmartPanel') ?></title>
 <?= panel_csrf_head() ?>
 <style>
 :root{
@@ -236,18 +238,24 @@ select,input[type=text],input[type=password],input[type=number]{transition:borde
 select:focus,input:focus{outline:none;border-color:#38bdf8!important;box-shadow:0 0 0 2px rgba(56,189,248,0.18)}
 .side-pill{font-size:11px;color:#94a3b8;background:#0b1220;border:1px solid #1e293b;border-radius:6px;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .side-pill b{color:#34d399;font-weight:600}
+
+.foot{margin-top:34px;padding-top:12px;border-top:1px solid var(--card);font-size:12px;color:var(--muted)}.foot a{border:0;background:none;padding:0;font-size:inherit;color:var(--text)}
+#cmd{border:1px solid var(--border);border-radius:12px;background:var(--sidebar);color:var(--text);padding:0;width:min(600px,92vw);margin-top:12vh;box-shadow:0 20px 60px rgba(0,0,0,.5)}#cmd::backdrop{background:rgba(0,0,0,.5)}
+#cmd input{width:100%;border:0!important;box-shadow:none!important;background:none;color:var(--text);padding:15px 18px;font-size:16px;border-bottom:1px solid var(--border)!important;border-radius:0}
+#cmdList{max-height:50vh;overflow:auto;padding:6px}#cmdList div{padding:9px 12px;border-radius:7px;cursor:pointer;font-size:14px;display:flex;justify-content:space-between;gap:10px}#cmdList div.on{background:var(--card);color:var(--accent)}#cmdList small{color:var(--muted)}
 </style>
+<?= panel_look_css() ?>
 </head>
 <body>
 <aside class="sidebar">
   <div class="brand">
-    SmartPanel
+    <?= htmlspecialchars($look['name'] ?: 'SmartPanel') ?>
     <small><?= panel_mode() === 'server' ? 'Real server' : 'Local PC (WSL)' ?> &middot; <?= count($modules) ?> modules<?php
       $rev = trim((string)@shell_exec('git -C ' . escapeshellarg(__DIR__) . ' rev-parse --short HEAD 2>/dev/null'));
       echo $rev !== '' ? ' &middot; ' . htmlspecialchars($rev) : '';
     ?></small>
   </div>
-  <?php foreach ($tabs as $k => $meta): ?>
+  <?php foreach ($tabs as $k => $meta): if (in_array($k, $look['hide'], true) && $k !== $tab) continue; ?>
     <a class="nav-link <?= $tab === $k ? 'active' : '' ?>" href="/?tab=<?= urlencode($k) ?>">
       <span><?= htmlspecialchars($meta['label']) ?></span>
     </a>
@@ -264,6 +272,7 @@ select:focus,input:focus{outline:none;border-color:#38bdf8!important;box-shadow:
   <header>
     <h2><?= htmlspecialchars($tabs[$tab]['label']) ?></h2>
     <div class="search-wrap">
+      <button type="button" onclick="panelFind()" title="Find a page, website or button (Ctrl+K)">Find &nbsp;<small>Ctrl K</small></button>
       <input type="text" id="quickFilter" placeholder="Filter cards / rows ( / )">
       <form method="post" style="display:inline"><button name="action" value="drop_cache">Clear Cache</button></form>
       <form method="post" style="display:inline"><button name="action" value="git_pull">Update Panel</button></form>
@@ -293,7 +302,23 @@ select:focus,input:focus{outline:none;border-color:#38bdf8!important;box-shadow:
     }
     ?>
   </div>
+  <footer class="foot">Developed by <a href="https://smartupworld.com/" target="_blank" rel="noopener">SmartUp World</a> &middot; <a href="/?tab=about">About</a></footer>
 </main>
+
+<dialog id="cmd"><input type="text" placeholder="Where do you want to go?" autocomplete="off" aria-label="Find"><div id="cmdList"></div></dialog>
+<script id="cmdData" type="application/json"><?php
+  $find = [];
+  foreach ($tabs as $k => $meta) $find[] = [$meta['label'], 'Page', '/?tab=' . $k];
+  foreach (panel_sites() as $n => $s) if (!empty($s['hosts'])) {
+      $url = (panel_mode() === 'server' && ($s['auto_ssl'] ?? true) ? 'https://' : 'http://') . $s['hosts'][0] . '/';
+      if (!empty($s['lock'])) $url .= '_smartpanel?key=' . $s['lock'];
+      $find[] = [(!empty($s['app']) ? $s['label'] : $n), !empty($s['app']) ? 'Open app' : 'Open website', $url];
+      if (empty($s['app']) && ($s['type'] ?? '') !== 'proxy') $find[] = [$n . ': files', 'Files', '/?tab=files&fm_dir=' . rawurlencode($n)];
+  }
+  foreach ([['Add a website', 'websites'], ['Create a database', 'databases'], ['Back up a website', 'backups'], ['Install an app', 'apps'], ['Schedule a task', 'autopilot'], ['PHP versions', 'php'], ['Theme, colour and name', 'settings'], ['Updates of this panel', 'settings']] as [$t, $k]) $find[] = [$t, 'Do', '/?tab=' . $k];
+  $find[] = ['phpMyAdmin', 'Open', panel_db_url()];
+  echo json_encode($find, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+?></script>
 
 <script>
 // 1. Live filter across .card, .stat, and table rows (press / to focus)
@@ -479,7 +504,7 @@ select:focus,input:focus{outline:none;border-color:#38bdf8!important;box-shadow:
   }
 
   document.addEventListener('click', e => {
-    const a = e.target.closest('aside.sidebar .nav-link, .search-wrap a[href^="/?tab="]');
+    const a = e.target.closest('aside.sidebar .nav-link, .foot a[href^="/?tab="], .search-wrap a[href^="/?tab="]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
     const href = a.getAttribute('href') || '';
     if (!href.startsWith('/?tab=')) return;
@@ -490,6 +515,7 @@ select:focus,input:focus{outline:none;border-color:#38bdf8!important;box-shadow:
   window.addEventListener('popstate', () => {
     spaLoad(location.href, false);
   });
+  window.panelGo = url => spaLoad(url, true);
   window.panelLoad = url => { ready.clear(); return spaLoad(url, false); };
 
   const toasts = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'toasts' }));
@@ -512,7 +538,7 @@ select:focus,input:focus{outline:none;border-color:#38bdf8!important;box-shadow:
       if (!j.ok || j.state === 'done' || j.state === 'failed') {
         t.remove();
         panelToast(j.message || j.error, j.state !== 'done');
-        if (/[?&]tab=(backups|databases|websites|php)/.test(location.search)) panelLoad(location.pathname + location.search);
+        if (/[?&]tab=(backups|databases|websites|php|apps|autopilot)/.test(location.search)) panelLoad(location.pathname + location.search);
         return;
       }
       const s = j.steps[j.steps.length - 1];
@@ -537,7 +563,7 @@ select:focus,input:focus{outline:none;border-color:#38bdf8!important;box-shadow:
       const text = await res.text();
       let d;
       try { d = JSON.parse(text); } catch (x) { throw new Error(res.ok ? 'The panel did not know this button.' : text.slice(0, 400)); }
-      if (d.redirect && /[?&](view|log)=/.test(d.redirect)) { location.href = d.redirect; return; }
+      if (d.redirect && /[?&](view|log|tab)=/.test(d.redirect)) { location.href = d.redirect; return; }
       if (d.job) { panelJob(d.job); return; }
       if (d.notice || !d.err) panelToast(d.notice || 'Done', d.err);
       const tab = new URLSearchParams(location.search).get('tab') || 'home';
@@ -548,6 +574,41 @@ select:focus,input:focus{outline:none;border-color:#38bdf8!important;box-shadow:
       if (b) b.classList.remove('busy');
     }
   });
+})();
+
+// 4. Ctrl+K: go to any page, website or app
+(function(){
+  const box = document.getElementById('cmd'), inp = box.querySelector('input'), list = document.getElementById('cmdList');
+  const all = JSON.parse(document.getElementById('cmdData').textContent);
+  let hits = [], at = 0;
+  const open = x => {
+    box.close();
+    if (x[2].startsWith('/?tab=files')) location.href = x[2];
+    else if (x[2].startsWith('/?tab=')) panelGo(x[2]);
+    else window.open(x[2], '_blank', 'noopener');
+  };
+  const draw = () => {
+    const q = inp.value.toLowerCase().split(/\s+/).filter(Boolean);
+    hits = all.filter(x => q.every(w => (x[0] + ' ' + x[1]).toLowerCase().includes(w))).slice(0, 30);
+    at = Math.min(at, Math.max(0, hits.length - 1));
+    list.replaceChildren(...hits.map((x, i) => {
+      const d = document.createElement('div'), s = document.createElement('small');
+      d.className = i === at ? 'on' : ''; d.textContent = x[0]; s.textContent = x[1]; d.append(s);
+      d.onclick = () => open(x);
+      return d;
+    }));
+    if (!hits.length) list.textContent = 'Nothing found';
+  };
+  window.panelFind = () => { inp.value = ''; at = 0; draw(); if (!box.open) box.showModal(); inp.focus(); };
+  inp.addEventListener('input', () => { at = 0; draw(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % (hits.length || 1); draw();
+      if (list.children[at]) list.children[at].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && hits[at]) { e.preventDefault(); open(hits[at]); }
+  });
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); panelFind(); } });
 })();
 </script>
 </body>

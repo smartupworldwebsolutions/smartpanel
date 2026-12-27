@@ -23,6 +23,8 @@
 | `modules/40-wslconfig.php` | `wslconfig` | (default) | - | `render, save_wslconfig` |
 | `modules/50-tools.php` | `tools` | (default) | - | `auto_update, drop_cache, git_pull, on_get, render` |
 | `modules/60-smartbot-ai.php` | `smartbot_ai` | (default) | - | `ai_analyze_log, ai_scan_anomalies, render` |
+| `modules/70-apps.php` | `apps` | apps | 10 | `app_do, app_log, render` |
+| `modules/75-automation.php` | `automation` | autopilot | 10 | `auto_add, auto_alert, auto_all, auto_delete, auto_switch, render` |
 | `modules/80-db-admin.php` | `db-admin` | (default) | - | `change_pma_pw, create_db, render, update_wp_url` |
 | `modules/85-security.php` | `security` | security | 10 | `render, sec_f2b_unban, sec_ufw_allow` |
 | `modules/88-backups.php` | `backups` | backups | 10 | `backup_delete, render` |
@@ -30,6 +32,7 @@
 | `modules/92-php-settings.php` | `php-settings` | php | 10 | `php_save_ini, php_save_raw, php_toggle_fpm, render` |
 | `modules/95-add-site.php` | `add-site` | websites | 90 | `render, site_add` |
 | `modules/97-files.php` | `files` | files | 10 | `fm_archive, fm_chmod, fm_copy, fm_delete, fm_extract, fm_mkdir, fm_move, fm_new_file, fm_rename, fm_save_file, fm_upload, render` |
+| `modules/98-about.php` | `about` | about, settings | 5 | `look_save, render` |
 
 ## Rules for AI Sessions
 1. On Windows, always use PowerShell 5.1 (never `&&` in PowerShell).

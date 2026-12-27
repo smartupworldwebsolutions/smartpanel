@@ -320,7 +320,7 @@ function panel_require_auth(bool $json = false): void {
         . '<label>Username</label><input name="username" required autocomplete="username">'
         . '<label>Password</label><input name="password" type="password" required autocomplete="' . ($isSetup ? 'new-password' : 'current-password') . '">'
         . '<button type="submit">' . htmlspecialchars($btn) . '</button>'
-        . '</form></body></html>';
+        . '</form><p style="position:fixed;bottom:14px;left:0;right:0;text-align:center;margin:0">Developed by <a href="https://smartupworld.com/" target="_blank" rel="noopener" style="color:#94a3b8">SmartUp World</a></p></body></html>';
     exit;
 }
 
@@ -391,6 +391,30 @@ function panel_sites(): array {
 }
 
 // Runs scripts/sites_sync.py ('' = everything, or start/stop + folder) and returns its text.
+// Name, theme and colour of the panel (Settings > Look). 'light' turns the finished dark page around
+// with one CSS filter, so every module and every new page works in it without extra code.
+function panel_look(): array {
+    $d = json_decode((string)@file_get_contents(panel_config_dir() . '/look.json'), true);
+    return (is_array($d) ? $d : []) + ['name' => '', 'theme' => 'dark', 'accent' => '#38bdf8', 'size' => 'normal', 'start' => 'home', 'hide' => []];
+}
+
+function panel_look_css(): string {
+    $l = panel_look();
+    $css = ':root{--accent:' . $l['accent'] . '}';
+    if ($l['theme'] === 'black') $css .= ':root{--bg:#000;--sidebar:#0a0a0a;--card:#161616;--border:#2e2e2e}';
+    // the filter also turns the chosen colour, so it gets the colour that becomes the chosen one
+    [$r, $g, $b] = array_map('hexdec', str_split(substr($l['accent'], 1), 2));
+    $y = 2 * (.213 * $r + .715 * $g + .072 * $b);
+    $turned = vsprintf('#%02x%02x%02x', array_map(fn($c) => 255 - (int)max(0, min(255, round($y - $c))), [$r, $g, $b]));
+    $f = 'filter:invert(1) hue-rotate(180deg)';
+    $light = ':root{--accent:' . $turned . ';--bg:#0d0b08;--sidebar:#030302;--card:#000;--border:#2b2620;--muted:#a8a29a}html{' . $f . ';background:#fff}'
+        . 'dialog,img,video,iframe,canvas,.ap-ic,input[type=color]{' . $f . '}dialog img,dialog canvas{filter:none}';
+    if ($l['theme'] === 'light') $css .= $light;
+    if ($l['theme'] === 'auto') $css .= '@media(prefers-color-scheme:light){' . $light . '}';
+    if ($l['size'] !== 'normal') $css .= 'body{zoom:' . ($l['size'] === 'small' ? '.9' : '1.12') . '}.sidebar{height:calc(100vh / ' . ($l['size'] === 'small' ? '.9' : '1.12') . ')}';
+    return '<style>' . $css . '</style>';
+}
+
 function panel_php_default(): string {
     return preg_match('/(\d+\.\d+)$/', (string)realpath('/usr/bin/php'), $m) ? $m[1] : PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
 }

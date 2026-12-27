@@ -1,0 +1,1248 @@
+[
+ {
+  "id": "n8n",
+  "name": "n8n",
+  "cat": "Automation",
+  "desc": "Connect apps and automate work with visual workflows, like Zapier on your own machine.",
+  "kind": "docker",
+  "image": "n8nio/n8n:latest",
+  "port": 5678,
+  "vol": [
+   "/home/node/.n8n"
+  ],
+  "env": {
+   "N8N_LISTEN_ADDRESS": "0.0.0.0",
+   "N8N_HOST": "{host}",
+   "WEBHOOK_URL": "{url}/",
+   "N8N_EDITOR_BASE_URL": "{url}",
+   "N8N_PROXY_HOPS": "1",
+   "N8N_SECURE_COOKIE": "{https}",
+   "GENERIC_TIMEZONE": "{tz}",
+   "TZ": "{tz}"
+  },
+  "site": "https://n8n.io",
+  "cost": "Free, paid plans"
+ },
+ {
+  "id": "node-red",
+  "name": "Node-RED",
+  "cat": "Automation",
+  "desc": "Drag and drop automation for devices, APIs and services.",
+  "kind": "docker",
+  "image": "nodered/node-red:latest",
+  "port": 1880,
+  "vol": [
+   "/data"
+  ],
+  "env": {
+   "TZ": "{tz}"
+  },
+  "site": "https://nodered.org",
+  "open": true
+ },
+ {
+  "id": "changedetection",
+  "name": "changedetection.io",
+  "cat": "Automation",
+  "desc": "Watches any web page and tells you when it changes (prices, competitors, rules).",
+  "kind": "docker",
+  "image": "ghcr.io/dgtlmoon/changedetection.io:latest",
+  "port": 5000,
+  "vol": [
+   "/datastore"
+  ],
+  "env": {
+   "BASE_URL": "{url}"
+  },
+  "site": "https://changedetection.io",
+  "open": true
+ },
+ {
+  "id": "uptime-kuma",
+  "name": "Uptime Kuma",
+  "cat": "Monitoring",
+  "desc": "Checks your websites every minute and warns you by Telegram, e-mail and 90 other ways.",
+  "kind": "docker",
+  "image": "louislam/uptime-kuma:1",
+  "port": 3001,
+  "vol": [
+   "/app/data"
+  ],
+  "env": {},
+  "site": "https://uptime.kuma.pet"
+ },
+ {
+  "id": "beszel",
+  "name": "Beszel",
+  "cat": "Monitoring",
+  "desc": "Light server monitoring with history charts and alerts for many machines.",
+  "kind": "docker",
+  "image": "henrygd/beszel:latest",
+  "port": 8090,
+  "vol": [
+   "/beszel_data"
+  ],
+  "env": {
+   "APP_URL": "{url}"
+  },
+  "site": "https://beszel.dev"
+ },
+ {
+  "id": "grafana",
+  "name": "Grafana",
+  "cat": "Monitoring",
+  "desc": "Dashboards and charts for any data source.",
+  "kind": "docker",
+  "image": "grafana/grafana:latest",
+  "port": 3000,
+  "vol": [
+   "/var/lib/grafana"
+  ],
+  "env": {
+   "GF_SECURITY_ADMIN_USER": "admin",
+   "GF_SECURITY_ADMIN_PASSWORD": "{password}",
+   "GF_SERVER_ROOT_URL": "{url}"
+  },
+  "login": {
+   "user": "admin",
+   "password": "{password}"
+  },
+  "site": "https://grafana.com",
+  "cost": "Free, paid plans"
+ },
+ {
+  "id": "umami",
+  "name": "Umami",
+  "cat": "SEO and statistics",
+  "desc": "Simple, privacy-friendly visitor statistics without cookies.",
+  "kind": "docker",
+  "image": "ghcr.io/umami-software/umami:postgresql-latest",
+  "port": 3000,
+  "vol": [],
+  "env": {
+   "DATABASE_URL": "postgresql://umami:{dbpass}@db:5432/umami",
+   "DATABASE_TYPE": "postgresql",
+   "APP_SECRET": "{secret}"
+  },
+  "extra": [
+   {
+    "name": "db",
+    "image": "postgres:17-alpine",
+    "vol": [
+     "/var/lib/postgresql/data"
+    ],
+    "env": {
+     "POSTGRES_USER": "umami",
+     "POSTGRES_DB": "umami",
+     "POSTGRES_PASSWORD": "{dbpass}"
+    },
+    "ready": "pg_isready -h 127.0.0.1 -U umami"
+   }
+  ],
+  "note": "First login: admin / umami. Change it right away.",
+  "site": "https://umami.is"
+ },
+ {
+  "id": "matomo",
+  "name": "Matomo",
+  "cat": "SEO and statistics",
+  "desc": "Full web analytics, the best known alternative to Google Analytics.",
+  "kind": "docker",
+  "image": "matomo:5",
+  "port": 80,
+  "vol": [
+   "/var/www/html"
+  ],
+  "env": {
+   "MATOMO_DATABASE_HOST": "db",
+   "MATOMO_DATABASE_USERNAME": "matomo",
+   "MATOMO_DATABASE_PASSWORD": "{dbpass}",
+   "MATOMO_DATABASE_DBNAME": "matomo",
+   "MATOMO_DATABASE_ADAPTER": "mysql"
+  },
+  "extra": [
+   {
+    "name": "db",
+    "image": "mariadb:11",
+    "vol": [
+     "/var/lib/mysql"
+    ],
+    "env": {
+     "MARIADB_USER": "matomo",
+     "MARIADB_DATABASE": "matomo",
+     "MARIADB_PASSWORD": "{dbpass}",
+     "MARIADB_RANDOM_ROOT_PASSWORD": "1"
+    },
+    "ready": "healthcheck.sh --connect --innodb_initialized"
+   }
+  ],
+  "site": "https://matomo.org",
+  "cost": "Free, paid add-ons"
+ },
+ {
+  "id": "serpbear",
+  "name": "SerpBear",
+  "cat": "SEO and statistics",
+  "desc": "Follows the Google position of your keywords. Needs a free or paid search API key inside the app.",
+  "kind": "docker",
+  "image": "towfiqi/serpbear:latest",
+  "port": 3000,
+  "vol": [
+   "/app/data"
+  ],
+  "env": {
+   "USER": "admin",
+   "PASSWORD": "{password}",
+   "SECRET": "{secret}",
+   "APIKEY": "{secret2}",
+   "NEXT_PUBLIC_APP_URL": "{url}"
+  },
+  "login": {
+   "user": "admin",
+   "password": "{password}"
+  },
+  "site": "https://github.com/towfiqi/serpbear"
+ },
+ {
+  "id": "metabase",
+  "name": "Metabase",
+  "cat": "SEO and statistics",
+  "desc": "Ask questions of your databases and get charts, without SQL.",
+  "kind": "docker",
+  "image": "metabase/metabase:latest",
+  "port": 3000,
+  "vol": [
+   "/metabase.db"
+  ],
+  "env": {
+   "MB_DB_FILE": "/metabase.db/metabase.db",
+   "MB_SITE_URL": "{url}"
+  },
+  "ram": 1200,
+  "site": "https://www.metabase.com",
+  "cost": "Free, paid plans"
+ },
+ {
+  "id": "ghost",
+  "name": "Ghost",
+  "cat": "Websites and content",
+  "desc": "Modern blog and newsletter platform.",
+  "kind": "docker",
+  "image": "ghost:5-alpine",
+  "port": 2368,
+  "vol": [
+   "/var/lib/ghost/content"
+  ],
+  "env": {
+   "server__host": "0.0.0.0",
+   "url": "{url}",
+   "database__client": "mysql",
+   "database__connection__host": "db",
+   "database__connection__user": "ghost",
+   "database__connection__password": "{dbpass}",
+   "database__connection__database": "ghost"
+  },
+  "extra": [
+   {
+    "name": "db",
+    "image": "mysql:8.0",
+    "vol": [
+     "/var/lib/mysql"
+    ],
+    "env": {
+     "MYSQL_USER": "ghost",
+     "MYSQL_DATABASE": "ghost",
+     "MYSQL_PASSWORD": "{dbpass}",
+     "MYSQL_RANDOM_ROOT_PASSWORD": "1"
+    },
+    "ready": "mysqladmin ping -h 127.0.0.1 -ughost -p$MYSQL_PASSWORD --silent"
+   }
+  ],
+  "path": "/ghost/",
+  "site": "https://ghost.org"
+ },
+ {
+  "id": "directus",
+  "name": "Directus",
+  "cat": "Websites and content",
+  "desc": "Turns a database into an API and a clean editing screen (headless CMS).",
+  "kind": "docker",
+  "image": "directus/directus:11",
+  "port": 8055,
+  "vol": [
+   "/directus/database",
+   "/directus/uploads"
+  ],
+  "env": {
+   "SECRET": "{secret}",
+   "ADMIN_EMAIL": "admin@example.com",
+   "ADMIN_PASSWORD": "{password}",
+   "DB_CLIENT": "sqlite3",
+   "DB_FILENAME": "/directus/database/data.db",
+   "PUBLIC_URL": "{url}"
+  },
+  "login": {
+   "user": "admin@example.com",
+   "password": "{password}"
+  },
+  "site": "https://directus.io",
+  "cost": "Free under a revenue limit"
+ },
+ {
+  "id": "wikijs",
+  "name": "Wiki.js",
+  "cat": "Websites and content",
+  "desc": "A fast wiki for your team and your customers.",
+  "kind": "docker",
+  "image": "requarks/wiki:2",
+  "port": 3000,
+  "vol": [],
+  "env": {
+   "DB_TYPE": "postgres",
+   "DB_HOST": "db",
+   "DB_PORT": "5432",
+   "DB_USER": "wiki",
+   "DB_PASS": "{dbpass}",
+   "DB_NAME": "wiki"
+  },
+  "extra": [
+   {
+    "name": "db",
+    "image": "postgres:17-alpine",
+    "vol": [
+     "/var/lib/postgresql/data"
+    ],
+    "env": {
+     "POSTGRES_USER": "wiki",
+     "POSTGRES_DB": "wiki",
+     "POSTGRES_PASSWORD": "{dbpass}"
+    },
+    "ready": "pg_isready -h 127.0.0.1 -U wiki"
+   }
+  ],
+  "site": "https://js.wiki"
+ },
+ {
+  "id": "yourls",
+  "name": "YOURLS",
+  "cat": "Websites and content",
+  "desc": "Your own short links with click statistics.",
+  "kind": "docker",
+  "image": "yourls:latest",
+  "port": 8080,
+  "vol": [
+   "/var/www/html/user"
+  ],
+  "env": {
+   "YOURLS_DB_HOST": "db",
+   "YOURLS_DB_USER": "yourls",
+   "YOURLS_DB_PASS": "{dbpass}",
+   "YOURLS_DB_NAME": "yourls",
+   "YOURLS_SITE": "{url}",
+   "YOURLS_USER": "admin",
+   "YOURLS_PASS": "{password}"
+  },
+  "extra": [
+   {
+    "name": "db",
+    "image": "mariadb:11",
+    "vol": [
+     "/var/lib/mysql"
+    ],
+    "env": {
+     "MARIADB_USER": "yourls",
+     "MARIADB_DATABASE": "yourls",
+     "MARIADB_PASSWORD": "{dbpass}",
+     "MARIADB_RANDOM_ROOT_PASSWORD": "1"
+    },
+    "ready": "healthcheck.sh --connect --innodb_initialized"
+   }
+  ],
+  "path": "/admin/",
+  "login": {
+   "user": "admin",
+   "password": "{password}"
+  },
+  "site": "https://yourls.org"
+ },
+ {
+  "id": "listmonk",
+  "name": "listmonk",
+  "cat": "Websites and content",
+  "desc": "Newsletters and mailing lists for thousands of people. Needs an SMTP service to send.",
+  "kind": "docker",
+  "image": "listmonk/listmonk:latest",
+  "port": 9000,
+  "vol": [
+   "/listmonk/uploads"
+  ],
+  "env": {
+   "LISTMONK_app__address": "0.0.0.0:9000",
+   "LISTMONK_db__host": "db",
+   "LISTMONK_db__port": "5432",
+   "LISTMONK_db__user": "listmonk",
+   "LISTMONK_db__password": "{dbpass}",
+   "LISTMONK_db__database": "listmonk",
+   "LISTMONK_db__ssl_mode": "disable",
+   "LISTMONK_ADMIN_USER": "admin",
+   "LISTMONK_ADMIN_PASSWORD": "{password}"
+  },
+  "cmd": [
+   "sh",
+   "-c",
+   "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && ./listmonk --config ''"
+  ],
+  "extra": [
+   {
+    "name": "db",
+    "image": "postgres:17-alpine",
+    "vol": [
+     "/var/lib/postgresql/data"
+    ],
+    "env": {
+     "POSTGRES_USER": "listmonk",
+     "POSTGRES_DB": "listmonk",
+     "POSTGRES_PASSWORD": "{dbpass}"
+    },
+    "ready": "pg_isready -h 127.0.0.1 -U listmonk"
+   }
+  ],
+  "login": {
+   "user": "admin",
+   "password": "{password}"
+  },
+  "path": "/admin",
+  "site": "https://listmonk.app"
+ },
+ {
+  "id": "nextcloud",
+  "name": "Nextcloud",
+  "cat": "Files and office",
+  "desc": "Your own cloud: files, calendar, contacts and sharing, like Google Drive.",
+  "kind": "docker",
+  "image": "nextcloud:stable",
+  "port": 80,
+  "vol": [
+   "/var/www/html"
+  ],
+  "env": {
+   "MYSQL_HOST": "db",
+   "MYSQL_DATABASE": "nextcloud",
+   "MYSQL_USER": "nextcloud",
+   "MYSQL_PASSWORD": "{dbpass}",
+   "NEXTCLOUD_ADMIN_USER": "admin",
+   "NEXTCLOUD_ADMIN_PASSWORD": "{password}",
+   "NEXTCLOUD_TRUSTED_DOMAINS": "{host}",
+   "TRUSTED_PROXIES": "172.16.0.0/12",
+   "OVERWRITEPROTOCOL": "{scheme}"
+  },
+  "extra": [
+   {
+    "name": "db",
+    "image": "mariadb:11",
+    "vol": [
+     "/var/lib/mysql"
+    ],
+    "env": {
+     "MARIADB_USER": "nextcloud",
+     "MARIADB_DATABASE": "nextcloud",
+     "MARIADB_PASSWORD": "{dbpass}",
+     "MARIADB_RANDOM_ROOT_PASSWORD": "1"
+    },
+    "ready": "healthcheck.sh --connect --innodb_initialized"
+   }
+  ],
+  "login": {
+   "user": "admin",
+   "password": "{password}"
+  },
+  "ram": 700,
+  "site": "https://nextcloud.com"
+ },
+ {
+  "id": "stirling-pdf",
+  "name": "Stirling PDF",
+  "cat": "Files and office",
+  "desc": "More than 50 PDF tools: merge, split, convert, sign, OCR.",
+  "kind": "docker",
+  "image": "stirlingtools/stirling-pdf:latest",
+  "port": 8080,
+  "vol": [
+   "/configs"
+  ],
+  "env": {
+   "SECURITY_ENABLELOGIN": "false"
+  },
+  "ram": 900,
+  "site": "https://www.stirling.com",
+  "open": true
+ },
+ {
+  "id": "paperless",
+  "name": "Paperless-ngx",
+  "cat": "Files and office",
+  "desc": "Scans, reads and sorts your paper documents so you can search them.",
+  "kind": "docker",
+  "image": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+  "port": 8000,
+  "vol": [
+   "/usr/src/paperless/data",
+   "/usr/src/paperless/media"
+  ],
+  "env": {
+   "PAPERLESS_BIND_ADDR": "0.0.0.0",
+   "PAPERLESS_REDIS": "redis://redis:6379",
+   "PAPERLESS_URL": "{url}",
+   "PAPERLESS_SECRET_KEY": "{secret}",
+   "PAPERLESS_ADMIN_USER": "admin",
+   "PAPERLESS_ADMIN_PASSWORD": "{password}",
+   "PAPERLESS_TIME_ZONE": "{tz}"
+  },
+  "extra": [
+   {
+    "name": "redis",
+    "image": "redis:7-alpine",
+    "vol": [
+     "/data"
+    ],
+    "env": {}
+   }
+  ],
+  "login": {
+   "user": "admin",
+   "password": "{password}"
+  },
+  "ram": 1000,
+  "site": "https://docs.paperless-ngx.com"
+ },
+ {
+  "id": "syncthing",
+  "name": "Syncthing",
+  "cat": "Files and office",
+  "desc": "Keeps folders the same on all your devices, without a cloud.",
+  "kind": "docker",
+  "image": "syncthing/syncthing:latest",
+  "port": 8384,
+  "vol": [
+   "/var/syncthing"
+  ],
+  "env": {
+   "STGUIADDRESS": "0.0.0.0:8384"
+  },
+  "site": "https://syncthing.net",
+  "open": true
+ },
+ {
+  "id": "duplicati",
+  "name": "Duplicati",
+  "cat": "Files and office",
+  "desc": "Encrypted backups to Google Drive, OneDrive, S3 and more. Your websites are in /source (read only).",
+  "kind": "docker",
+  "image": "lscr.io/linuxserver/duplicati:latest",
+  "port": 8200,
+  "vol": [
+   "/config"
+  ],
+  "env": {
+   "PUID": "0",
+   "PGID": "0",
+   "TZ": "{tz}",
+   "SETTINGS_ENCRYPTION_KEY": "{secret}",
+   "DUPLICATI__WEBSERVICE_PASSWORD": "{password}",
+   "DUPLICATI__WEBSERVICE_ALLOWED_HOSTNAMES": "*"
+  },
+  "mount": [
+   "{base}:/source:ro"
+  ],
+  "login": {
+   "password": "{password}"
+  },
+  "site": "https://duplicati.com"
+ },
+ {
+  "id": "excalidraw",
+  "name": "Excalidraw",
+  "cat": "Files and office",
+  "desc": "Whiteboard with a hand-drawn look.",
+  "kind": "docker",
+  "image": "excalidraw/excalidraw:latest",
+  "port": 80,
+  "vol": [],
+  "env": {},
+  "site": "https://excalidraw.com",
+  "open": true
+ },
+ {
+  "id": "odoo",
+  "name": "Odoo",
+  "cat": "Business",
+  "desc": "ERP and CRM: sales, invoices, stock, accounting, HR.",
+  "kind": "docker",
+  "image": "odoo:18",
+  "port": 8069,
+  "vol": [
+   "/var/lib/odoo"
+  ],
+  "env": {
+   "HOST": "db",
+   "USER": "odoo",
+   "PASSWORD": "{dbpass}"
+  },
+  "extra": [
+   {
+    "name": "db",
+    "image": "postgres:17-alpine",
+    "vol": [
+     "/var/lib/postgresql/data"
+    ],
+    "env": {
+     "POSTGRES_USER": "odoo",
+     "POSTGRES_DB": "postgres",
+     "POSTGRES_PASSWORD": "{dbpass}"
+    },
+    "ready": "pg_isready -h 127.0.0.1 -U odoo"
+   }
+  ],
+  "ram": 900,
+  "site": "https://www.odoo.com",
+  "cost": "Free, paid Enterprise"
+ },
+ {
+  "id": "vikunja",
+  "name": "Vikunja",
+  "cat": "Business",
+  "desc": "To-do lists and projects, like Todoist or Trello.",
+  "kind": "docker",
+  "image": "vikunja/vikunja:latest",
+  "port": 3456,
+  "vol": [
+   "/db",
+   "/app/vikunja/files"
+  ],
+  "env": {
+   "VIKUNJA_SERVICE_PUBLICURL": "{url}/",
+   "VIKUNJA_SERVICE_SECRET": "{secret}",
+   "VIKUNJA_DATABASE_PATH": "/db/vikunja.db"
+  },
+  "own": "1000",
+  "site": "https://vikunja.io"
+ },
+ {
+  "id": "kanboard",
+  "name": "Kanboard",
+  "cat": "Business",
+  "desc": "Simple Kanban board for projects.",
+  "kind": "docker",
+  "image": "kanboard/kanboard:latest",
+  "port": 80,
+  "vol": [
+   "/var/www/app/data",
+   "/var/www/app/plugins"
+  ],
+  "env": {},
+  "note": "First login: admin / admin. Change it right away.",
+  "site": "https://kanboard.org"
+ },
+ {
+  "id": "actual",
+  "name": "Actual Budget",
+  "cat": "Business",
+  "desc": "Personal and small business budget.",
+  "kind": "docker",
+  "image": "actualbudget/actual-server:latest",
+  "port": 5006,
+  "vol": [
+   "/data"
+  ],
+  "env": {},
+  "site": "https://actualbudget.org"
+ },
+ {
+  "id": "nocodb",
+  "name": "NocoDB",
+  "cat": "Business",
+  "desc": "Turns a database into a smart spreadsheet, like Airtable.",
+  "kind": "docker",
+  "image": "nocodb/nocodb:latest",
+  "port": 8080,
+  "vol": [
+   "/usr/app/data"
+  ],
+  "env": {
+   "NC_PUBLIC_URL": "{url}",
+   "NC_AUTH_JWT_SECRET": "{secret}"
+  },
+  "site": "https://nocodb.com",
+  "cost": "Free, paid plans"
+ },
+ {
+  "id": "vaultwarden",
+  "name": "Vaultwarden",
+  "cat": "Security",
+  "desc": "Password manager for you and your team. Works with all Bitwarden apps.",
+  "kind": "docker",
+  "image": "vaultwarden/server:latest",
+  "port": 80,
+  "vol": [
+   "/data"
+  ],
+  "env": {
+   "DOMAIN": "{url}",
+   "ADMIN_TOKEN": "{password}"
+  },
+  "note": "Create your account first. The settings page is at /admin; its password is shown under Login.",
+  "login": {
+   "admin page": "/admin",
+   "password": "{password}"
+  },
+  "site": "https://github.com/dani-garcia/vaultwarden"
+ },
+ {
+  "id": "memos",
+  "name": "Memos",
+  "cat": "Notes and reading",
+  "desc": "Quick notes, like a private Twitter.",
+  "kind": "docker",
+  "image": "neosmemo/memos:stable",
+  "port": 5230,
+  "vol": [
+   "/var/opt/memos"
+  ],
+  "env": {},
+  "site": "https://usememos.com"
+ },
+ {
+  "id": "linkding",
+  "name": "linkding",
+  "cat": "Notes and reading",
+  "desc": "Bookmarks with tags and search.",
+  "kind": "docker",
+  "image": "sissbruecker/linkding:latest",
+  "port": 9090,
+  "vol": [
+   "/etc/linkding/data"
+  ],
+  "env": {
+   "LD_SERVER_HOST": "0.0.0.0",
+   "LD_SUPERUSER_NAME": "admin",
+   "LD_SUPERUSER_PASSWORD": "{password}",
+   "LD_CSRF_TRUSTED_ORIGINS": "{url}"
+  },
+  "login": {
+   "user": "admin",
+   "password": "{password}"
+  },
+  "site": "https://linkding.link"
+ },
+ {
+  "id": "freshrss",
+  "name": "FreshRSS",
+  "cat": "Notes and reading",
+  "desc": "News reader for all your feeds.",
+  "kind": "docker",
+  "image": "freshrss/freshrss:latest",
+  "port": 80,
+  "vol": [
+   "/var/www/FreshRSS/data",
+   "/var/www/FreshRSS/extensions"
+  ],
+  "env": {
+   "TZ": "{tz}",
+   "CRON_MIN": "17,47"
+  },
+  "site": "https://freshrss.org"
+ },
+ {
+  "id": "searxng",
+  "name": "SearXNG",
+  "cat": "Notes and reading",
+  "desc": "Private search in 70 search engines at once, without tracking.",
+  "kind": "docker",
+  "image": "searxng/searxng:latest",
+  "port": 8080,
+  "vol": [
+   "/etc/searxng"
+  ],
+  "env": {
+   "GRANIAN_HOST": "0.0.0.0",
+   "SEARXNG_BASE_URL": "{url}/",
+   "SEARXNG_SECRET": "{secret}"
+  },
+  "site": "https://docs.searxng.org",
+  "open": true
+ },
+ {
+  "id": "gitea",
+  "name": "Gitea",
+  "cat": "Developer",
+  "desc": "Your own GitHub: code, issues, reviews and automatic builds.",
+  "kind": "docker",
+  "image": "gitea/gitea:latest",
+  "port": 3000,
+  "vol": [
+   "/data"
+  ],
+  "env": {
+   "GITEA__server__ROOT_URL": "{url}/",
+   "GITEA__server__DOMAIN": "{host}"
+  },
+  "site": "https://about.gitea.com"
+ },
+ {
+  "id": "code-server",
+  "name": "VS Code (code-server)",
+  "cat": "Developer",
+  "desc": "VS Code in the browser, with your websites in the folder 'websites'.",
+  "kind": "docker",
+  "image": "codercom/code-server:latest",
+  "port": 8080,
+  "vol": [
+   "/home/coder/.local",
+   "/home/coder/.config"
+  ],
+  "env": {
+   "PASSWORD": "{password}"
+  },
+  "mount": [
+   "{base}:/home/coder/websites"
+  ],
+  "user": "{uid}:{gid}",
+  "env_home": "/home/coder",
+  "own": "{uid}",
+  "login": {
+   "password": "{password}"
+  },
+  "site": "https://coder.com"
+ },
+ {
+  "id": "portainer",
+  "name": "Portainer",
+  "cat": "Developer",
+  "desc": "Manage all Docker containers by hand. It gets full control over this machine.",
+  "kind": "docker",
+  "image": "portainer/portainer-ce:lts",
+  "port": 9000,
+  "vol": [
+   "/data"
+  ],
+  "env": {},
+  "mount": [
+   "/var/run/docker.sock:/var/run/docker.sock"
+  ],
+  "site": "https://www.portainer.io",
+  "cost": "Free, paid Business",
+  "note": "Create the admin account within 5 minutes, otherwise press Restart."
+ },
+ {
+  "id": "it-tools",
+  "name": "IT-Tools",
+  "cat": "Developer",
+  "desc": "80 small tools: converters, generators, network and text helpers.",
+  "kind": "docker",
+  "image": "corentinth/it-tools:latest",
+  "port": 80,
+  "vol": [],
+  "env": {},
+  "site": "https://it-tools.tech",
+  "open": true
+ },
+ {
+  "id": "mailpit",
+  "name": "Mailpit",
+  "cat": "Developer",
+  "desc": "Catches test e-mails of your websites, so no customer gets them. SMTP: 127.0.0.1 port 1025.",
+  "kind": "docker",
+  "image": "axllent/mailpit:latest",
+  "port": 8025,
+  "vol": [
+   "/data"
+  ],
+  "env": {
+   "MP_DATABASE": "/data/mailpit.db"
+  },
+  "ports": [
+   "127.0.0.1:1025:1025"
+  ],
+  "site": "https://mailpit.axllent.org",
+  "open": true
+ },
+ {
+  "id": "redisinsight",
+  "name": "Redis Insight",
+  "cat": "Developer",
+  "desc": "Look into Redis databases.",
+  "kind": "docker",
+  "image": "redis/redisinsight:latest",
+  "port": 5540,
+  "vol": [
+   "/data"
+  ],
+  "env": {},
+  "own": "1000",
+  "site": "https://redis.io/insight",
+  "open": true
+ },
+ {
+  "id": "open-webui",
+  "name": "Open WebUI",
+  "cat": "AI",
+  "desc": "Your own ChatGPT-like page for Ollama, OpenAI and other models.",
+  "kind": "docker",
+  "image": "ghcr.io/open-webui/open-webui:main",
+  "port": 8080,
+  "vol": [
+   "/app/backend/data"
+  ],
+  "env": {
+   "WEBUI_SECRET_KEY": "{secret}",
+   "WEBUI_URL": "{url}",
+   "OLLAMA_BASE_URL": "http://ollama:11434"
+  },
+  "links": [
+   "ollama"
+  ],
+  "ram": 1500,
+  "disk": 5,
+  "site": "https://openwebui.com"
+ },
+ {
+  "id": "ollama",
+  "name": "Ollama",
+  "cat": "AI",
+  "desc": "Runs AI models on your own machine. Answers on 127.0.0.1 port 11434.",
+  "kind": "docker",
+  "image": "ollama/ollama:latest",
+  "port": 11434,
+  "vol": [
+   "/root/.ollama"
+  ],
+  "env": {},
+  "fixed": 11434,
+  "ram": 4000,
+  "disk": 10,
+  "site": "https://ollama.com",
+  "open": true,
+  "note": "Load a model: docker exec sp-ollama ollama pull llama3.2"
+ },
+ {
+  "id": "jellyfin",
+  "name": "Jellyfin",
+  "cat": "Media",
+  "desc": "Your own Netflix for your films, series and music.",
+  "kind": "docker",
+  "image": "jellyfin/jellyfin:latest",
+  "port": 8096,
+  "vol": [
+   "/config",
+   "/cache"
+  ],
+  "env": {},
+  "site": "https://jellyfin.org"
+ },
+ {
+  "id": "plex",
+  "name": "Plex",
+  "cat": "Media",
+  "desc": "Media server with apps for every TV.",
+  "kind": "docker",
+  "image": "plexinc/pms-docker:latest",
+  "port": 32400,
+  "vol": [
+   "/config"
+  ],
+  "env": {
+   "TZ": "{tz}",
+   "ADVERTISE_IP": "{url}/"
+  },
+  "ask": [
+   {
+    "key": "PLEX_CLAIM",
+    "label": "Claim code from plex.tv/claim (optional)",
+    "secret": true
+   }
+  ],
+  "optional": true,
+  "path": "/web/",
+  "site": "https://www.plex.tv",
+  "cost": "Free, paid Plex Pass"
+ },
+ {
+  "id": "cloudflared",
+  "name": "Cloudflare Tunnel",
+  "cat": "Network",
+  "desc": "Opens a local website to the internet with HTTPS, without opening your router.",
+  "kind": "docker",
+  "image": "cloudflare/cloudflared:latest",
+  "port": 0,
+  "vol": [],
+  "env": {},
+  "cmd": [
+   "tunnel",
+   "--no-autoupdate",
+   "run"
+  ],
+  "host": true,
+  "ask": [
+   {
+    "key": "TUNNEL_TOKEN",
+    "label": "Tunnel token (Cloudflare > Zero Trust > Networks > Tunnels)",
+    "secret": true
+   }
+  ],
+  "site": "https://www.cloudflare.com/products/tunnel/",
+  "cost": "Free account needed"
+ },
+ {
+  "id": "tailscale",
+  "name": "Tailscale",
+  "cat": "Network",
+  "desc": "Private network between all your devices, reach this machine from anywhere.",
+  "kind": "docker",
+  "image": "tailscale/tailscale:latest",
+  "port": 0,
+  "vol": [
+   "/var/lib/tailscale"
+  ],
+  "env": {
+   "TS_STATE_DIR": "/var/lib/tailscale",
+   "TS_USERSPACE": "true"
+  },
+  "host": true,
+  "ask": [
+   {
+    "key": "TS_AUTHKEY",
+    "label": "Auth key (Tailscale admin > Settings > Keys)",
+    "secret": true
+   }
+  ],
+  "site": "https://tailscale.com",
+  "cost": "Free, paid plans"
+ },
+ {
+  "id": "newrelic",
+  "name": "New Relic",
+  "cat": "Monitoring",
+  "desc": "Professional monitoring of this machine in your New Relic account.",
+  "kind": "docker",
+  "image": "newrelic/infrastructure:latest",
+  "port": 0,
+  "vol": [],
+  "env": {},
+  "host": true,
+  "pid": true,
+  "caps": [
+   "SYS_PTRACE"
+  ],
+  "mount": [
+   "/:/host:ro",
+   "/var/run/docker.sock:/var/run/docker.sock"
+  ],
+  "ask": [
+   {
+    "key": "NRIA_LICENSE_KEY",
+    "label": "License key",
+    "secret": true
+   }
+  ],
+  "site": "https://newrelic.com",
+  "cost": "Free limit, then paid"
+ },
+ {
+  "id": "datadog",
+  "name": "Datadog",
+  "cat": "Monitoring",
+  "desc": "Professional monitoring of this machine in your Datadog account.",
+  "kind": "docker",
+  "image": "datadog/agent:7",
+  "port": 0,
+  "vol": [],
+  "env": {},
+  "host": false,
+  "pid": true,
+  "mount": [
+   "/var/run/docker.sock:/var/run/docker.sock:ro",
+   "/proc/:/host/proc/:ro",
+   "/sys/fs/cgroup/:/host/sys/fs/cgroup:ro"
+  ],
+  "ask": [
+   {
+    "key": "DD_API_KEY",
+    "label": "API key",
+    "secret": true
+   },
+   {
+    "key": "DD_SITE",
+    "label": "Site, for example datadoghq.eu",
+    "secret": false
+   }
+  ],
+  "site": "https://www.datadoghq.com",
+  "cost": "Paid"
+ },
+ {
+  "id": "redis",
+  "name": "Redis",
+  "cat": "Speed",
+  "desc": "Very fast memory cache. WordPress uses it with a plugin such as Redis Object Cache.",
+  "kind": "linux",
+  "pkg": [
+   "redis-server"
+  ],
+  "php": "redis",
+  "service": "redis-server",
+  "check": "redis-cli ping"
+ },
+ {
+  "id": "memcached",
+  "name": "Memcached",
+  "cat": "Speed",
+  "desc": "Simple memory cache for websites.",
+  "kind": "linux",
+  "pkg": [
+   "memcached"
+  ],
+  "php": "memcached",
+  "service": "memcached",
+  "check": "memcached -V"
+ },
+ {
+  "id": "imagick",
+  "name": "ImageMagick",
+  "cat": "Speed",
+  "desc": "Better and smaller pictures in WordPress.",
+  "kind": "linux",
+  "pkg": [
+   "imagemagick",
+   "webp"
+  ],
+  "php": "imagick",
+  "check": "cwebp -version"
+ },
+ {
+  "id": "nodejs",
+  "name": "Node.js + npm",
+  "cat": "Developer",
+  "desc": "For websites and tools written in JavaScript.",
+  "kind": "linux",
+  "pkg": [
+   "nodejs",
+   "npm"
+  ],
+  "check": "node --version"
+ },
+ {
+  "id": "composer",
+  "name": "Composer",
+  "cat": "Developer",
+  "desc": "Installs the parts that PHP projects need (Laravel, Magento...).",
+  "kind": "linux",
+  "pkg": [
+   "composer"
+  ],
+  "check": "composer --version --no-interaction"
+ },
+ {
+  "id": "python-tools",
+  "name": "Python tools",
+  "cat": "Developer",
+  "desc": "pip and virtual environments for Python apps.",
+  "kind": "linux",
+  "pkg": [
+   "python3-pip",
+   "python3-venv"
+  ],
+  "check": "pip3 --version"
+ },
+ {
+  "id": "postgresql",
+  "name": "PostgreSQL",
+  "cat": "Developer",
+  "desc": "The second big database next to MariaDB.",
+  "kind": "linux",
+  "pkg": [
+   "postgresql"
+  ],
+  "php": "pgsql",
+  "service": "postgresql",
+  "check": "psql --version"
+ },
+ {
+  "id": "ffmpeg",
+  "name": "FFmpeg",
+  "cat": "Media",
+  "desc": "Converts video and sound.",
+  "kind": "linux",
+  "pkg": [
+   "ffmpeg"
+  ],
+  "check": "ffmpeg -version"
+ },
+ {
+  "id": "rclone",
+  "name": "rclone",
+  "cat": "Files and office",
+  "desc": "Copies backups to Google Drive, Dropbox, S3 and 70 others. Set it up once with: rclone config",
+  "kind": "linux",
+  "pkg": [
+   "rclone"
+  ],
+  "check": "rclone version"
+ },
+ {
+  "id": "restic",
+  "name": "restic",
+  "cat": "Files and office",
+  "desc": "Fast encrypted backups for the command line.",
+  "kind": "linux",
+  "pkg": [
+   "restic"
+  ],
+  "check": "restic version"
+ },
+ {
+  "id": "clamav",
+  "name": "ClamAV",
+  "cat": "Security",
+  "desc": "Virus scanner for uploaded files. Start: clamscan -r --infected FOLDER",
+  "kind": "linux",
+  "pkg": [
+   "clamav"
+  ],
+  "check": "clamscan --version"
+ },
+ {
+  "id": "lynis",
+  "name": "Lynis",
+  "cat": "Security",
+  "desc": "Checks how safe this Linux is. Start: sudo lynis audit system",
+  "kind": "linux",
+  "pkg": [
+   "lynis"
+  ],
+  "check": "lynis show version"
+ },
+ {
+  "id": "htop",
+  "name": "htop + ncdu",
+  "cat": "Monitoring",
+  "desc": "Processes and disk use in the terminal.",
+  "kind": "linux",
+  "pkg": [
+   "htop",
+   "ncdu"
+  ],
+  "check": "htop --version"
+ },
+ {
+  "id": "vnstat",
+  "name": "vnStat",
+  "cat": "Monitoring",
+  "desc": "Counts network traffic per day and month.",
+  "kind": "linux",
+  "pkg": [
+   "vnstat"
+  ],
+  "service": "vnstat",
+  "check": "vnstat --version"
+ }
+]
