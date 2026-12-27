@@ -46,7 +46,8 @@ def put(app_id, value):
 def docker(*cmd, ok=False, data=None):
     r = sync.sudo("docker", *cmd, data=data)
     if r.returncode and not ok:
-        raise Stop("Docker: " + ((r.stderr or r.stdout).strip().splitlines() or ["unknown problem"])[-1][-400:])
+        lines = (r.stderr or r.stdout).strip().splitlines() or ["unknown problem"]
+        raise Stop("Docker: " + next((x for x in lines if "rror" in x), lines[-1])[-400:])
     return r.stdout.strip() if not r.returncode else ""
 
 
@@ -226,7 +227,11 @@ def install_linux(job, a):
     if a.get("service"):
         sync.sudo("systemctl", "enable", "--now", a["service"])
     job.step("Checking it")
-    r = subprocess.run(a["check"], shell=True, text=True, capture_output=True, timeout=60)
+    for _ in range(15):                            # a service needs a moment to start
+        r = subprocess.run(a["check"], shell=True, text=True, capture_output=True, timeout=60)
+        if not r.returncode:
+            break
+        time.sleep(1)
     if r.returncode:
         raise Stop("It is installed but does not answer: " + (r.stderr or r.stdout).strip()[-300:])
     if php:                                        # websites see a new PHP part only after a restart

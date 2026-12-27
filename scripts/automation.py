@@ -128,7 +128,7 @@ def task_backup(tid, t, step):
         step("Backing up " + label)
         ok, text = sub(script, data)
         name = re.search(r"([\w.-]+\.tar(?:\.gz)?)", text)
-        if "has no data" in text:
+        if "has no data to back up" in text:          # not: "this site has no database"
             continue
         if not ok or not name:
             bad.append(f"{label}: {text}")
@@ -224,7 +224,7 @@ def task_wordpress(tid, t, step):
             remember(tid, files=[x for x in files if x[0] != f] + mine[-2:])
             if errs:
                 bad.append(f"{f}: some items were not updated: " + "; ".join(errs))
-    return ("Updated: " + ", ".join(done) + "." if done else "Everything was up to date."), bad
+    return ("Updated: " + ", ".join(done) + "." if done else "" if bad else "Everything was up to date."), bad
 
 
 def task_health(tid, t, step):
