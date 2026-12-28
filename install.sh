@@ -41,6 +41,18 @@ cd /
 
 echo "==> SmartPanel | mode: ${PANEL_MODE} | websites folder: ${BASE_DIR} | user: ${USER_NAME}"
 
+# A sites folder on its own disk (listed in /etc/fstab) must be connected first. Without this check
+# the installer would fill the empty folder underneath, and the services would then not start.
+if awk -v d="$BASE_DIR" '$1 !~ /^#/ && $2 == d {found=1} END {exit !found}' /etc/fstab 2>/dev/null && ! mountpoint -q "$BASE_DIR"; then
+  sudo mount "$BASE_DIR" 2>/dev/null || true
+  if ! mountpoint -q "$BASE_DIR"; then
+    if [ "$PANEL_MODE" = "local" ]; then
+      stop "the disk for $BASE_DIR is not connected. In PowerShell (Run as administrator):  wsl --mount <path to your .vhdx file> --vhd --bare   and then run this command again."
+    fi
+    stop "the disk for $BASE_DIR is not mounted (see /etc/fstab). Mount it and run this command again."
+  fi
+fi
+
 # 1. Packages: only what is missing. With a second PHP source on the machine, installing "php-cli"
 #    again would move the default PHP to the newest version, so an existing PHP keeps its version.
 if ! command -v sudo >/dev/null 2>&1; then

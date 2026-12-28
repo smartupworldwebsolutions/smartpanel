@@ -75,6 +75,9 @@ Last checked against the code: 2026-12-27, sections 1, 4d and 6; the others 2026
 | 98-about | about | about, settings | About page and the Look card | 4g |
 | 97-files | files | files | Two-pane file manager inside base dir: browse, edit (CodeMirror), upload (50 MB/file), mkdir, rename, move, copy, chmod, delete, tar/zip, extract, download  Sidebar (2026-12-27): arrow opens/closes, name enters; subfolders load on demand (`?fm_tree=`); drag items onto any sidebar folder, holding over a closed one opens it. | All paths through `fm_safe_path()` (realpath must stay inside base dir). |
 
+### Trap: sites folder on its own disk (2026-12-28)
+If `/etc/fstab` puts the websites folder on a separate disk (WSL: a .vhdx attached with `wsl --mount`) and it is not connected, `smartpanel.service` and `pma.service` fail with "A dependency job failed" and the browser says "refused to connect". The installer now stops before writing anything in that case. Windows forgets an attached disk at restart or `wsl --shutdown`, so it has to be attached again at sign-in.
+
 ## 4a. Adding a website (2026-12-25)
 - Flow: window -> POST `site_add` -> `config/jobs/<id>.json` (0600) -> `scripts/add_site.py` in the background -> window polls `/api.php?mode=job&id=` twice a second -> result with address, login and notes. A failed run removes the folder and database it created. Logins are kept in `config/site-logins/` (gitignored, never served).
 - **Local style:** "shop.com" becomes folder `shop.com`, address `http://shop.com.localhost`, own service `wsl-site@shop.com`. A live domain is never taken over on the PC, no Windows hosts file needed.
