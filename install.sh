@@ -64,7 +64,7 @@ if command -v mariadb >/dev/null 2>&1 || command -v mysql >/dev/null 2>&1; then 
 if command -v apt-get >/dev/null 2>&1; then
   P="php"
   if command -v php >/dev/null 2>&1; then P="php$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"; fi
-  WANT="curl git unzip tar openssl python3 ca-certificates iproute2 procps"
+  WANT="curl git unzip tar openssl python3 ca-certificates iproute2 procps restic rclone"
   for x in cli mysql mbstring xml zip curl gd intl; do WANT="$WANT $P-$x"; done
   if [ "$PANEL_MODE" = "server" ]; then WANT="$WANT $P-fpm fail2ban ufw"; fi
   if [ "$HAVE_DB" = 0 ]; then WANT="$WANT mariadb-server"; fi
@@ -80,6 +80,7 @@ elif command -v dnf >/dev/null 2>&1; then
   echo "==> Installing packages (dnf)..."
   sudo dnf install -y -q curl git unzip tar openssl python3 iproute procps-ng \
     php-cli php-mysqlnd php-mbstring php-xml php-zip php-curl php-gd php-intl >/dev/null
+  sudo dnf install -y -q restic rclone >/dev/null 2>&1 || echo "NOTE: restic and rclone were not found (they are in EPEL). The Backup Manager needs them."
   if [ "$PANEL_MODE" = "server" ]; then sudo dnf install -y -q php-fpm fail2ban firewalld >/dev/null; fi
   if [ "$HAVE_DB" = 0 ]; then sudo dnf install -y -q mariadb-server >/dev/null; fi
 else

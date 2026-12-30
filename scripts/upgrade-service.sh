@@ -15,6 +15,10 @@ else
   sudo sed -i -e '/^Environment=PHP_CLI_SERVER_WORKERS=/d' -e "s#^ExecStart=.*#$WORK\n$EXEC#" "$UNIT"
   echo "Panel service updated (backup saved next to it)."
 fi
+# The Backup Manager's engine; panels installed before it get it with the update
+if command -v apt-get >/dev/null 2>&1 && { ! command -v restic >/dev/null 2>&1 || ! command -v rclone >/dev/null 2>&1; }; then
+  sudo env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=180 install -y -qq restic rclone >/dev/null 2>&1 || echo "NOTE: restic/rclone could not be installed; run install.sh again."
+fi
 # Automatic updates: hourly check, switched on or off on the Settings page (config/auto-update-off)
 OWNER="$(sed -n 's/^User=//p' "$UNIT")"
 VARS="$(grep -E '^Environment=PANEL_(MODE|BASE_DIR)=' "$UNIT" || true)"

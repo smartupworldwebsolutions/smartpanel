@@ -17,7 +17,7 @@ if (!function_exists('auto_conf')) {
         fclose($lk);
         return $ok;
     }
-    define('AUTO_KINDS', ['backup' => 'Back up websites and apps', 'wordpress' => 'Update WordPress safely', 'health' => 'Watch and repair', 'clean' => 'Clean up', 'apps' => 'Update apps', 'command' => 'Run a command']);
+    define('AUTO_KINDS', ['backup' => 'Back up websites and apps', 'wordpress' => 'Update WordPress safely', 'health' => 'Watch and repair', 'clean' => 'Clean up', 'apps' => 'Update apps', 'command' => 'Run a command', 'vault' => 'Backup Manager (set up on the Backups page)']);
     define('AUTO_EVERY', ['5min' => 'Every 5 minutes', 'hour' => 'Every hour', 'day' => 'Every day', 'week' => 'Every week', 'month' => 'Every month (day 1)']);
     define('AUTO_DAYS', ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
     // Ready-made set. On a PC no WordPress updates: a local copy should stay equal to the live website.
@@ -54,7 +54,7 @@ return [
             if (!isset(AUTO_KINDS[$kind]) || !isset(AUTO_EVERY[$every])) return ['notice' => 'Error: choose what to do and when.'];
             if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string)($p['at'] ?? ''))) return ['notice' => 'Error: the time must look like 03:10.'];
             if ($kind === 'command' && $cmd === '') return ['notice' => 'Error: type the command.'];
-            if (in_array($kind, ['backup', 'wordpress', 'clean', 'apps'], true) && $every === '5min') return ['notice' => 'Error: this task is too heavy for every 5 minutes.'];
+            if (in_array($kind, ['backup', 'wordpress', 'clean', 'apps', 'vault'], true) && $every === '5min') return ['notice' => 'Error: this task is too heavy for every 5 minutes.'];
             if ($to !== '' && !preg_match('/^[\w][\w -]*:[^\n]*$/', $to)) return ['notice' => 'Error: the other place must look like gdrive:backups (a name from rclone config).'];
             $t = ['kind' => $kind, 'every' => $every, 'at' => $p['at'], 'dow' => max(0, min(6, (int)($p['dow'] ?? 0))), 'on' => true, 'since' => time()];
             $site = (string)($p['site'] ?? '');
@@ -126,7 +126,7 @@ return [
             . ($all ? '<span class="b on">on</span>' : '<form method="post"><input type="hidden" name="action" value="auto_all"><button style="border-color:var(--accent);color:var(--accent);padding:10px 18px">Switch on Autopilot</button></form>') . '</div>'
             . ($rows ? '<h3>Tasks</h3><table class="tbl"><thead><tr><th>Task</th><th>Last result</th><th></th></tr></thead><tbody>' . $rows . '</tbody></table>' : '')
             . '<h3>New task</h3><div class="card"><form method="post" class="row au-f" id="auNew"><input type="hidden" name="action" value="auto_add">'
-            . '<label>What<select name="kind">' . $opt(AUTO_KINDS) . '</select></label><label>When<select name="every">' . $opt(AUTO_EVERY, 'day') . '</select></label>'
+            . '<label>What<select name="kind">' . $opt(array_diff_key(AUTO_KINDS, ['vault' => 1])) . '</select></label><label>When<select name="every">' . $opt(AUTO_EVERY, 'day') . '</select></label>'
             . '<label data-e="week">Day<select name="dow">' . $opt(AUTO_DAYS) . '</select></label><label data-e="day week month">Time<input type="text" name="at" value="03:10" size="5"></label>'
             . '<label data-k="backup wordpress">Website<select name="site">' . $sites . '</select></label><label data-k="backup">Keep the newest<input type="text" name="keep" value="3" size="3"></label>'
             . '<label data-k="backup">Also copy to (optional, needs rclone)<input type="text" name="to" placeholder="gdrive:backups"></label><label data-k="command" style="flex:1">Command<input type="text" name="command" placeholder="bash /path/to/script.sh"></label>'

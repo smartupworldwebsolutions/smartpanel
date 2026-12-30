@@ -35,7 +35,7 @@ Every installed panel checks this repository once an hour and updates itself. A 
 - **Your style:** name, colours, dark, black or light theme, menu; Ctrl+K finds everything
 - **Files:** file manager with editor, upload, archive and drag and drop
 - **Databases:** create, phpMyAdmin and Adminer
-- **Backups:** back up and restore a whole website with its database
+- **Backups:** scheduled, encrypted backups that store only what changed; to this machine, SFTP, FTP, S3 or cloud drives; restore a whole website, only its files or database, or single files
 - **Server:** services, logs, firewall, live memory and disk use
 
 ## Good to know

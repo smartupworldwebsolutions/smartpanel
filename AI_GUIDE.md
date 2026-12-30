@@ -27,7 +27,7 @@
 | `modules/75-automation.php` | `automation` | autopilot | 10 | `auto_add, auto_alert, auto_all, auto_delete, auto_switch, render` |
 | `modules/80-db-admin.php` | `db-admin` | (default) | - | `change_pma_pw, create_db, render, update_wp_url` |
 | `modules/85-security.php` | `security` | security | 10 | `render, sec_f2b_unban, sec_ufw_allow` |
-| `modules/88-backups.php` | `backups` | backups | 10 | `backup_delete, render` |
+| `modules/88-backups.php` | `local` | backups | 10 | `backup_delete, render, vault_backup, vault_exclude, vault_key, vault_place_add, vault_place_remove, vault_schedule` |
 | `modules/90-server.php` | `server-tools` | (default) | - | `kill_pid, render, srv_apt_clean, srv_reload_caddy, srv_restart_pma` |
 | `modules/92-php-settings.php` | `php-settings` | php | 10 | `php_save_ini, php_save_raw, php_toggle_fpm, render` |
 | `modules/95-add-site.php` | `add-site` | websites | 90 | `render, site_add` |

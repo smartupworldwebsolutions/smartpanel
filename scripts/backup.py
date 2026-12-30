@@ -170,31 +170,39 @@ def restore_site(job, file, name, work):
     r = subprocess.run(["tar", "-xzf", archive, "-C", work], text=True, capture_output=True)
     if r.returncode:
         raise Stop("The backup could not be unpacked, nothing was changed: " + r.stderr.strip()[-200:])
-    fresh, path, notes = f"{work}/{name}", f"{BASE}/{name}", []
-    cfg = wp_config(fresh)
-    if os.path.isfile(f"{work}/{SQL}"):
+    sql = f"{work}/{SQL}"
+    return switch_site(job, name, f"{work}/{name}", sql if os.path.isfile(sql) else None, work)
+
+
+def switch_site(job, name, fresh, sqlfile, work):
+    """Puts an unpacked website in place. fresh = folder with its files (or None: database only),
+    sqlfile = its database (or None: files only). The current state is kept first."""
+    path, notes = f"{BASE}/{name}", []
+    cfg = wp_config(fresh or path)
+    if sqlfile:
         db = cfg.get("DB_NAME") or site_db(name)
         if not db or not re.fullmatch(r"[A-Za-z0-9_]+", db) or db in SYSTEM_DBS:
-            notes.append("The backup has a database, but its name is unknown, so only the files were restored.")
+            notes.append("The backup has a database, but its name is unknown, so the database was not restored.")
         elif db_exists(db):
-            notes.append("Previous database: " + os.path.basename(replace_db(job, db, f"{work}/{SQL}", work)))
+            notes.append("Previous database: " + os.path.basename(replace_db(job, db, sqlfile, work)))
         else:
             job.step("Creating the database again")
-            load(db, f"{work}/{SQL}")
+            load(db, sqlfile)
             user, pw = cfg.get("DB_USER", ""), cfg.get("DB_PASSWORD", "")
             if re.fullmatch(r"[A-Za-z0-9_]+", user) and user not in ("root", "pma", "mysql"):
                 q = pw.replace("\\", "\\\\").replace("'", "\\'")
                 add.sql(f"CREATE USER IF NOT EXISTS '{user}'@'localhost' IDENTIFIED BY '{q}'; GRANT ALL PRIVILEGES ON `{db}`.* TO '{user}'@'localhost'; FLUSH PRIVILEGES;")
-    elif cfg:
-        notes.append("This is an older backup without a database: only the files were restored.")
-    job.step("Switching to the restored files")
-    if os.path.isdir(path):
-        before = f"{DIR}/before-restore-{name}-{stamp()}"
-        move(path, before)
-        notes.append("Previous files: " + os.path.basename(before) + " (delete it on this page when you do not need it)")
-    move(fresh, path)
-    if sync.MODE == "server":
-        add.set_rights(path)
+    elif cfg and fresh:
+        notes.append("Only the files were restored, the database was left as it is.")
+    if fresh:
+        job.step("Switching to the restored files")
+        if os.path.isdir(path):
+            before = f"{DIR}/before-restore-{name}-{stamp()}"
+            move(path, before)
+            notes.append("Previous files: " + os.path.basename(before) + " (delete it on this page when you do not need it)")
+        move(fresh, path)
+        if sync.MODE == "server":
+            add.set_rights(path)
     job.step("Starting the website")
     with sync.lock():
         sites = sync.load()

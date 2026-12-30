@@ -92,11 +92,17 @@ If `/etc/fstab` puts the websites folder on a separate disk (WSL: a .vhdx attach
 - Plain browser JavaScript on purpose. No jQuery or framework: it would add weight and do nothing new here (D-entry 2026-12-25).
 - Measured in the cloud, old -> new: home 60 -> 17 ms, websites 113 -> 3 ms, server 1051 -> about 55 ms, live stats 119 -> 39 ms.
 
-## 4c. Backup and restore (2026-12-26)
+## 4c. Backup and restore (single files 2026-12-26, Backup Manager 2026-12-30)
 - `scripts/backup.py JOBFILE` with input op `site`, `db` or `restore`; progress through the same job system as Add Website (`panel_job_start()` in auth.php, `panelJob()` in index.php).
 - Site archive `<folder>-YYYYmmdd-HHMMSS.tar.gz` = the folder (without wp-content/cache) + `_panel_database.sql`. Database `<db>-YYYY-MM-DD_HHMMSS.sql.gz`. Both are checked (gzip test, "Dump completed") and mode 0600.
 - Restore: checks the archive first, saves the current database, moves the current files to `backups/before-restore-<folder>-<time>`, then switches. A failed import puts the old database back. On an empty machine it also creates the database and user from wp-config.php, so it moves a site to a new PC.
-- Backups are on the same disk as the sites. Off-site and scheduled backups are not built yet (planned after the research).
+- **Backup Manager** = `scripts/vault.py` (engine restic; rclone for SFTP/FTP/cloud), page part in modules/88-backups.php. Modelled on Plesk's Backup Manager. One restore point per website (files + `_panel_database.sql`), per app and one for panel settings, tagged `sp`, `site:NAME|app:ID|settings`, `auto|manual`, `note:...`. Each is complete; restic stores only changes and always encrypts.
+- Files: `config/vault.json` (places, include, exclude, keep; 0600, written by PHP), `config/vault-key.txt` (encryption key, made on first use; shown on the page), `config/vault-index.json` (list cache, so the page never waits for a remote). Local repository `<base>/backups/vault`.
+- Schedule = task id `vault` in config/automation.json (kind `vault`), so the Autopilot timer, state and problem messages are reused. Retention (`forget --group-by tags`) applies to `auto` only.
+- restic runs through sudo when there is admin right (website files can belong to www-data); secrets go in the environment, never on the command line. Single-file restore checks and moves as admin too (a folder can be closed to the panel user) and refuses paths that a link leads out of the website.
+- Single-file names with `* ? [ ] \` cannot be picked (restic reads them as patterns).
+- Not built: restore of panel settings (download only), restore of app data in one click (lands in backups/apps), e-mail messages, restore onto a test copy.
+
 
 ## 4d. PHP version per website (2026-12-27, tested local + server style with PHP 7.4, 8.3, 8.4; installer also tested on Ubuntu 26.04 with PHP 8.5)
 - Where: Websites & Domains > website > PHP tab (action `site_php`), also a select in Add Website. Installing versions: PHP Settings page (action `php_install` -> job `scripts/php_versions.py`, source packages.sury.org; NOT ppa:ondrej/php, which has no packages for Ubuntu 26.04).

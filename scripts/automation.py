@@ -153,6 +153,21 @@ def task_backup(tid, t, step):
     return f"{good} backup(s) made, the newest {keep} of each are kept.", bad
 
 
+def task_vault(tid, t, step):
+    import vault
+
+    class Progress:
+        def step(self, text, status="run"):
+            step(text)
+    try:
+        text = vault.execute(Progress(), {"op": "backup", "auto": True})
+    except Stop as e:
+        return "", [str(e)]
+    if t.get("tell"):
+        alert(f"{t.get('name', tid)}: {text}")
+    return text, []
+
+
 def page(s):
     """(code, bytes, says it is broken)"""
     code, h = sync.answer(s), s["hosts"][0]
@@ -305,7 +320,7 @@ def task_command(tid, t, step):
     return out or "Done, the command said nothing.", [f"exit code {r.returncode}: {out}"] if r.returncode else []
 
 
-KINDS = {"backup": task_backup, "wordpress": task_wordpress, "health": task_health, "clean": task_clean, "apps": task_apps, "command": task_command}
+KINDS = {"vault": task_vault, "backup": task_backup, "wordpress": task_wordpress, "health": task_health, "clean": task_clean, "apps": task_apps, "command": task_command}
 
 
 def run(tid, step=lambda text: None):
